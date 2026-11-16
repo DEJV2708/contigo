@@ -56,12 +56,13 @@ main{overflow-y:auto;overflow-x:hidden;min-height:0}
 .tab{padding:1rem 16px 1.5rem;display:none;flex-direction:column;gap:1rem}
 .tab.on{display:flex}
 #tab-charlar{padding:0;min-height:100%}
-nav.bottom{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.bottom button{border:0;background:none;padding:.55rem .2rem .5rem;display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.78rem;font-weight:700;color:var(--muted);min-height:66px}
-nav.bottom button svg{width:30px;height:30px}
+nav.bottom{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bottom button{border:0;background:none;padding:.55rem .2rem .5rem;display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.7rem;font-weight:700;color:var(--muted);min-height:64px;min-width:0}
+nav.bottom button svg{width:27px;height:27px}
+@media (max-width:420px){nav.bottom button{font-size:.6rem;padding-inline:0}}
 nav.bottom button[aria-current="true"]{color:var(--accent)}
 nav.bottom button[aria-current="true"] .pill{background:var(--surface2)}
-nav.bottom .pill{border-radius:99px;padding:.15rem 1rem;display:grid;place-items:center}
+nav.bottom .pill{border-radius:99px;padding:.15rem .7rem;display:grid;place-items:center}
 .badge{display:inline-block;min-width:1.3em;padding:0 .35em;border-radius:99px;background:var(--sun);color:#1b1205;font-size:.7rem;line-height:1.3em;margin-left:.2rem;vertical-align:top}
 
 /* Chat */
@@ -274,6 +275,65 @@ select.in{appearance:auto}
 .val small{color:var(--muted);font-size:.8rem;grid-column:1 / -1}
 .val.alto .v,.val.bajo .v{color:var(--warn)}
 .val .hist{grid-column:1 / -1;font-size:.8rem;color:var(--muted)}
+.apstats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.apstat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:.6rem .7rem;text-align:center}
+.apstat b{display:block;font-family:var(--f-disp);font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.apstat span{font-size:.72rem;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.apstat.fuego b{color:var(--sun)}
+.hoyles{background:var(--accent);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--sun)));color:var(--accent-fg);border-radius:var(--r);padding:1.1rem;display:flex;flex-direction:column;gap:.5rem}
+.hoyles small{opacity:.85;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.72rem}
+.hoyles h2{font-family:var(--f-disp);font-size:1.3rem;margin:0;text-wrap:balance}
+.hoyles p{margin:0;opacity:.9;font-size:.92rem}
+.hoyles .btn{background:var(--accent-fg);color:var(--accent);align-self:flex-start}
+.chipsel{display:flex;flex-wrap:wrap;gap:.45rem}
+.chipsel button{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:.5rem .9rem;font-weight:700;font-size:.88rem;min-height:44px}
+.chipsel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.curso{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.curso summary{list-style:none;cursor:pointer;padding:.8rem .9rem;display:flex;flex-direction:column;gap:.35rem}
+.curso summary::-webkit-details-marker{display:none}
+.curso summary b{font-family:var(--f-disp);font-size:1.05rem}
+.curso summary small{color:var(--muted);font-size:.82rem}
+.prog{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.lesrow{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:.65rem .9rem;min-height:52px}
+.lesrow .n{flex:none;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--surface2);color:var(--muted)}
+.lesrow.ok .n{background:var(--ok);color:#fff}
+.lesrow span:last-child{flex:1;min-width:0}
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:.7rem .9rem;display:flex;gap:.6rem;align-items:flex-start}
+.idea .tx{flex:1;min-width:0;font-size:.92rem}
+.idea .tx small{display:block;color:var(--muted);font-size:.78rem;margin-top:.2rem}
+#lesSheet .panel{height:100%;max-height:100%;border-radius:0;gap:.7rem}
+.leshead{display:flex;align-items:center;gap:.6rem}
+.lesprog{flex:1;display:flex;gap:4px}
+.lesprog i{flex:1;height:6px;border-radius:99px;background:var(--surface2)}
+.lesprog i.on{background:var(--accent)}
+.lcard{flex:1;min-height:0;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:1.4rem 1.2rem;display:flex;flex-direction:column;justify-content:center;gap:.8rem;touch-action:pan-y}
+.lcard h3{font-family:var(--f-disp);font-size:1.35rem;margin:0;text-wrap:balance;line-height:1.2}
+.lcard p{margin:0;font-size:1.05rem;line-height:1.55}
+.lcard.portada{background:var(--accent);background:linear-gradient(160deg,var(--accent),color-mix(in srgb,var(--accent) 50%,var(--sun)));color:var(--accent-fg);border:0}
+.lcard.portada h3{font-size:1.9rem}
+.lcard.portada .k{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.lcard ol.vis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55rem}
+.lcard ol.vis li{display:flex;gap:.7rem;align-items:flex-start;font-size:1rem;line-height:1.4}
+.lcard ol.vis li::before{content:counter(list-item);flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--surface2);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:.9rem}
+.lcard ol.pasos li::before{background:var(--accent);color:var(--accent-fg)}
+.lcard .cmp{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.lcard .cmp > div{border-radius:16px;padding:.8rem;background:var(--surface2)}
+.lcard .cmp > div:last-child{background:var(--sun-soft)}
+.lcard .cmp b{display:block;margin-bottom:.4rem}
+.lcard .cmp ul{margin:0;padding-left:1.1rem;font-size:.92rem;line-height:1.4}
+.lcard .big{font-family:var(--f-disp);font-size:3.4rem;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lcard blockquote{margin:0;font-family:var(--f-disp);font-size:1.35rem;line-height:1.4;border-left:4px solid var(--sun);padding-left:1rem}
+.lcard .autor{color:var(--muted);font-weight:700}
+.lcard.ejemplo{background:var(--sun-soft);border-color:transparent}
+.lcard.resumen{background:var(--ok-soft);border-color:transparent}
+.lesfoot{display:flex;gap:.5rem}
+.lesfoot .btn{flex:1}
+.lestools{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.qopt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:.75rem .9rem;font-size:1rem;min-height:52px}
+.qopt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.qopt.mal{border-color:var(--warn);background:var(--warn-soft)}
+.qexp{font-size:.92rem;background:var(--surface2);border-radius:12px;padding:.7rem .9rem}
 .banner{margin:0 16px;border-radius:14px;padding:.6rem .9rem;background:var(--sun-soft);color:var(--fg);font-size:.9rem;display:flex;gap:.6rem;align-items:center}
 .banner button{border:0;background:var(--accent);color:var(--accent-fg);border-radius:10px;padding:.4rem .8rem;font-weight:700;margin-left:auto}
 </style>
@@ -390,6 +450,9 @@ select.in{appearance:auto}
         <div id="famOut"></div>
       </div>
     </section>
+    <!-- APRENDER -->
+    <section class="tab" id="tab-aprender"><div id="apBody" class="sec" style="gap:1rem"></div></section>
+
     <!-- LINKS -->
     <section class="tab" id="tab-links">
       <div class="sec"><h2>Mis links</h2><div class="sub">Se guardan solos los links de las charlas, ordenados por tema. Tocá un catálogo para ver sus links.</div>
@@ -405,6 +468,7 @@ select.in{appearance:auto}
   <nav class="bottom" id="nav">
     <button data-tab="charlar" aria-current="true"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Charlar</button>
     <button data-tab="agenda"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Agenda<span class="badge" id="agBadge" hidden></span></span></button>
+    <button data-tab="aprender"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span><span>Aprender<span class="badge" id="apBadge" hidden></span></span></button>
     <button data-tab="salud"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>Salud</button>
     <button data-tab="memoria"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</button>
     <button data-tab="links"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Links</button>
@@ -466,6 +530,15 @@ select.in{appearance:auto}
       <div class="lugares" id="wxRes"></div>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn alt" id="wxGeo" style="flex:1">Usar mi ubicación actual</button><button class="btn alt" id="wxReset" style="flex:1" hidden>Volver a mi ciudad</button></div>
     </div>
+  </div>
+</div>
+<!-- Reproductor de lecciones / repaso -->
+<div class="sheet" id="lesSheet" hidden>
+  <div class="panel" role="dialog" aria-label="Lección">
+    <div class="leshead"><button class="iconbtn" id="lesClose" aria-label="Cerrar">✕</button><div class="lesprog" id="lesProg"></div></div>
+    <div class="lcard" id="lesCard"></div>
+    <div class="lestools" id="lesTools"></div>
+    <div class="lesfoot" id="lesFoot"></div>
   </div>
 </div>
 <!-- Detalle de un análisis -->
@@ -533,7 +606,7 @@ function normMem(m){
   for (const k of ["condiciones","medicamentos","medicos","analisis"]) if (!Array.isArray(out.salud[k])) out.salud[k] = [];
   return out;
 }
-const SYNCABLE = k => k === "memoria" || k === "cfg" || /^chat-\d{4}-\d{2}-\d{2}$/.test(k);
+const SYNCABLE = k => k === "memoria" || k === "cfg" || k === "aprender" || /^chat-\d{4}-\d{2}-\d{2}$/.test(k);
 const S = { mem:normMem(LS.get("memoria")), chat:{fecha:hoy(), msgs:[]}, prev:[], sug:null, wx:null,
   busy:false, ctl:null, img:null, imgThumb:null, tab:"charlar" };
 const guardarMem = () => { S.mem._ts = Date.now(); LS.set("memoria", S.mem); };
@@ -947,7 +1020,7 @@ function memParaIA(){
   const m = S.mem;
   return JSON.stringify({
     perfil:m.perfil, personas:m.personas.map(p => ({nombre:p.nombre, relacion:p.relacion, tel:p.tel, nota:p.nota})),
-    intereses:m.intereses, recuerdos:m.recuerdos.slice(-60).map(r => r.texto), busquedas_recientes:(m.busquedas || []).slice(-15), catalogos_de_links:[...new Set(m.links.map(l => l.cat))],
+    intereses:m.intereses, recuerdos:m.recuerdos.slice(-60).map(r => r.texto), busquedas_recientes:(m.busquedas || []).slice(-15), catalogos_de_links:[...new Set(m.links.map(l => l.cat))], aprendiendo:A.cursos.map(c => c.titulo),
     salud:{condiciones:m.salud.condiciones, medicamentos:m.salud.medicamentos.map(x => ({id:x.id, nombre:x.nombre, dosis:x.dosis, horario:x.horario})), medicos:m.salud.medicos.map(x => ({nombre:x.nombre, especialidad:x.especialidad, tel:x.tel, lugar:x.lugar})),
       analisis:m.salud.analisis.slice(-5).map(a => ({fecha:a.fecha, titulo:a.titulo, fuera_de_rango:(a.valores || []).filter(v => v.estado === "alto" || v.estado === "bajo").map(v => v.nombre + " " + v.valor + " " + (v.unidad || "") + " (" + v.estado + ")")}))},
     citas_proximas:m.citas.filter(c => !c.hecha && diasHasta(c.fecha) >= -1).map(c => ({id:c.id, titulo:c.titulo, fecha:c.fecha, hora:c.hora, lugar:c.lugar, nota:c.nota})),
@@ -997,6 +1070,7 @@ AL FINAL de cada respuesta escribí en una línea aparte ${MARK} y después un a
 {"op":"medicamento","nombre":"Enalapril","dosis":"10 mg","horario":"mañana y noche"}   {"op":"medicamento_quitar","id":"..."}
 {"op":"medico","nombre":"Dra. Gómez","especialidad":"clínica","tel":"...","lugar":"..."}  (también los que encuentres buscando y la persona quiera guardar)
 {"op":"condicion","texto":"presión alta"}
+{"op":"camino","tema":"Historia del tango"}  (si quiere aprender algo en profundidad, o acepta tu oferta: se le arma un camino de lecciones en la solapa Aprender)
 {"op":"opciones","lista":["Sí, buscame un técnico en la zona","No, gracias"]}  (respuestas rápidas para tu pregunta del final; máximo 3, cada una de menos de 45 letras)`;
 }
 
@@ -1029,6 +1103,7 @@ function aplicar(ops){
           notas.push("Remedio: " + s(o.nombre)); break; }
         case "medicamento_quitar": { const n0 = m.salud.medicamentos.length; m.salud.medicamentos = m.salud.medicamentos.filter(y => y.id !== o.id); if (m.salud.medicamentos.length < n0) notas.push("Saqué un remedio de la lista"); break; }
         case "medico": { if (!s(o.nombre) && !s(o.especialidad)) break; m.salud.medicos.push({id:nid(), nombre:s(o.nombre), especialidad:s(o.especialidad), tel:s(o.tel), lugar:s(o.lugar)}); notas.push("Médico: " + (s(o.nombre) || s(o.especialidad))); break; }
+        case "camino": { const t = s(o.tema).slice(0, 80); if (t) S.caminoPend = t; break; }
         case "opciones": { const l = (Array.isArray(o.lista) ? o.lista : []).map(x => s(x).slice(0, 60)).filter(Boolean).slice(0, 3); if (l.length) S.opcPend = l; break; }
         case "condicion": { const t = s(o.texto); if (t && !m.salud.condiciones.some(x => x.toLowerCase() === t.toLowerCase())) { m.salud.condiciones.push(t); notas.push("Para tener en cuenta: " + t); } break; }
       }
@@ -1188,6 +1263,8 @@ Priorizá sitios argentinos y de ${S.mem.perfil.ciudad || "su zona"} si correspo
     S.catPend = null; S.opcPend = null;
     ai.notas = aplicar(parseOps(r.text));
     if (S.opcPend) { ai.opciones = S.opcPend; S.opcPend = null; }
+    if (S.caminoPend) { const tema = S.caminoPend, nota = ai.notas.length; S.caminoPend = null; ai.notas.push("Armando tu camino “" + tema + "” en Aprender…");
+      sumarCamino(tema).then(c => { ai.notas[nota] = c ? "Camino listo en Aprender: “" + c.titulo + "”" : "No pude armar el camino de " + tema; renderChat(); saveChat(); }); }
     const nuevos = [...(ai.fuentes || []), ...(ai.t.match(URL_RX) || []).map(u => ({ u })), ...(texto.match(URL_RX) || []).map(u => ({ u }))];
     if (nuevos.length) {
       const porSitio = catPorSitio(nuevos.map(x => ({ u:x.u, dom:dominioDe(x.u, x.t) })));
@@ -1339,7 +1416,216 @@ function renderHeader(){
   $("#hola").textContent = saludo() + (n ? ", " + n : "");
   const d = new Date(); $("#hoyTxt").textContent = DIAS[d.getDay()].replace(/^./, c => c.toUpperCase()) + " " + d.getDate() + " de " + MESES[d.getMonth()] + " de " + d.getFullYear();
 }
-function renderAll(){ renderHeader(); renderChat(); renderAgenda(); renderSalud(); renderMemoria(); renderLinks(); }
+function renderAll(){ renderHeader(); renderChat(); renderAgenda(); renderSalud(); renderMemoria(); renderLinks(); renderAprender(); }
+
+/* ================= APRENDER (microlearning: SmartyMe + Kinnu + Headway + Deepstash + Imprint) ================= */
+const TEMAS_AP = ["Finanzas personales","Psicología","Historia","Ciencia","Salud y bienestar","Tecnología e IA","Liderazgo","Comunicación","Productividad","Filosofía","Arte y música","Inglés"];
+const INTERVALO = [0, 1, 2, 4, 8, 16, 32];   // días hasta el próximo repaso según la "caja" (repetición espaciada)
+const JSON_SYS = "Respondés únicamente con JSON válido, sin texto antes ni después.";
+const defAp = () => ({ plan:null, cursos:[], contenido:{}, cacheOrden:[], ideas:[], repaso:[], dias:[], xp:0, hechas:0 });
+const cargarAp = () => Object.assign(defAp(), LS.get("aprender") || {});
+let A = cargarAp();
+const saveAp = () => { A._ts = Date.now(); LS.set("aprender", A); renderAprender(); };
+const masDias = n => iso(new Date(parseISO(hoy()).getTime() + n * 864e5 + 3600e3));
+function racha(){ const set = new Set(A.dias); let d = parseISO(hoy()), n = 0; if (!set.has(iso(d))) d = new Date(d.getTime() - 864e5 + 3600e3);
+  while (set.has(iso(d))) { n++; d = new Date(d.getTime() - 864e5 + 3600e3); } return n; }
+const marcarDia = () => { if (!A.dias.includes(hoy())) A.dias.push(hoy()); A.dias = A.dias.slice(-400); };
+const vencidas = () => A.repaso.filter(r => r.prox <= hoy());
+const perfilTxt = () => { const p = S.mem.perfil; return [p.edad ? p.edad + " años" : "", p.ciudad ? "vive en " + p.ciudad : "", S.mem.intereses.length ? "le gusta " + S.mem.intereses.slice(0, 8).join(", ") : ""].filter(Boolean).join(", "); };
+const cursoDe = c => ({ id:nid(), titulo:String(c.titulo || "Camino").slice(0, 80), tema:String(c.tema || "").slice(0, 60), descripcion:String(c.descripcion || "").slice(0, 200), tipo:c.tipo || "camino", creado:hoy(),
+  lecciones:(c.lecciones || []).slice(0, 10).map(t => ({ id:nid(), titulo:String(t.titulo || t).slice(0, 100), hecha:"" })) });
+
+async function crearPlan(temas, minutos, motivo, extra){
+  const r = await llm({ system:JSON_SYS, json:true, max:3500, turns:[{ role:"user", text:
+`Armá un plan de aprendizaje personal tipo microlearning (como Kinnu o SmartyMe), en español rioplatense, para una persona (${perfilTxt() || "sin más datos"}).
+Quiere aprender: ${temas.join(", ")}${extra ? ". También: " + extra : ""}. Para qué: ${motivo}. Tiempo por día: ${minutos} minutos.
+Proponé 3 caminos (cursos), uno por tema principal. Cada uno con título atractivo, descripción de una línea y de 5 a 7 lecciones en orden, de lo básico a lo avanzado, con títulos concretos y con gancho.
+Respondé SOLO: {"cursos":[{"titulo":"","tema":"","descripcion":"","lecciones":["",""]}]}` }] });
+  const j = parseJSON(r.text); if (!Array.isArray(j.cursos) || !j.cursos.length) throw { code:"invalid_json" };
+  A.plan = { temas, minutos, motivo, extra, fecha:hoy() };
+  A.cursos = [...A.cursos.filter(c => c.lecciones.some(l => l.hecha) || c.tipo === "libro"), ...j.cursos.slice(0, 4).map(cursoDe)];
+  saveAp();
+}
+async function sumarCamino(tema){
+  if (!conectado()) return null;
+  try {
+    const r = await llm({ system:JSON_SYS, json:true, max:1500, turns:[{ role:"user", text:
+`Armá un camino de aprendizaje (curso corto tipo Kinnu) sobre: "${tema}", en español rioplatense, para una persona (${perfilTxt() || "sin más datos"}). Título atractivo, descripción de una línea y de 5 a 7 lecciones en orden, de lo básico a lo avanzado.
+Respondé SOLO: {"titulo":"","tema":"","descripcion":"","lecciones":["",""]}` }] });
+    const j = parseJSON(r.text); if (!Array.isArray(j.lecciones) || !j.lecciones.length) return null;
+    const c = cursoDe(j); A.cursos.push(c); if (!A.plan) A.plan = { temas:[tema], minutos:10, motivo:"Curiosidad", fecha:hoy() }; saveAp(); return c;
+  } catch (e) { console.warn("camino", e); return null; }
+}
+function sumarLibro(titulo){
+  const c = cursoDe({ titulo, tema:"Libro", descripcion:"Las ideas clave del libro", tipo:"libro", lecciones:["Ideas clave de “" + titulo + "”"] });
+  A.cursos.push(c); if (!A.plan) A.plan = { temas:[], minutos:10, motivo:"Curiosidad", fecha:hoy() }; saveAp(); return c;
+}
+async function generarLeccion(c, l){
+  if (A.contenido[l.id]) return A.contenido[l.id];
+  const i = c.lecciones.indexOf(l), prev = c.lecciones.slice(0, i).map(x => x.titulo).join(" / ");
+  const que = c.tipo === "libro"
+    ? `Hacé un resumen del libro "${c.titulo}" estilo Headway: sus ideas clave más útiles, explicadas para aplicar en la vida diaria. Si no conocés bien el libro, decilo en la primera tarjeta y resumí solo lo que sepas con seguridad.`
+    : `Escribí la lección "${l.titulo}" del camino "${c.titulo}" (lección ${i + 1} de ${c.lecciones.length}${prev ? "; las anteriores fueron: " + prev : ""}).`;
+  const r = await llm({ system:JSON_SYS, json:true, max:6000, turns:[{ role:"user", text:
+`${que}
+Para una persona (${perfilTxt() || "sin más datos"}). Formato microlearning visual tipo Imprint: de 6 a 9 tarjetas cortas que se leen en unos ${(A.plan && A.plan.minutos) || 10} minutos en total. Español rioplatense con voseo, claro, concreto, con ejemplos de la vida real (de Argentina si viene al caso). Nada inventado: datos y citas solo si son reales. Variá los tipos de tarjeta:
+{"tipo":"portada","titulo":"","texto":"frase gancho"}  (siempre la primera)
+{"tipo":"texto","titulo":"","texto":"máximo 60 palabras"}
+{"tipo":"lista","titulo":"","items":["","",""]}
+{"tipo":"pasos","titulo":"","items":["",""]}
+{"tipo":"comparacion","titulo":"","izq":{"titulo":"","items":[""]},"der":{"titulo":"","items":[""]}}
+{"tipo":"dato","valor":"70%","texto":"qué significa ese dato"}
+{"tipo":"cita","texto":"","autor":""}
+{"tipo":"ejemplo","titulo":"En la vida real","texto":""}
+{"tipo":"resumen","titulo":"Para llevarte","items":["",""]}  (siempre la última)
+Después, 3 preguntas de opción múltiple (4 opciones) para fijar lo aprendido, con la explicación de la respuesta correcta.
+Respondé SOLO: {"tarjetas":[...],"quiz":[{"p":"","opciones":["","","",""],"correcta":0,"explicacion":""}]}` }] });
+  const j = parseJSON(r.text);
+  if (!Array.isArray(j.tarjetas) || !j.tarjetas.length) throw { code:"invalid_json" };
+  const cont = { tarjetas:j.tarjetas.slice(0, 12), quiz:(j.quiz || []).filter(q => q && q.p && Array.isArray(q.opciones) && q.opciones.length > 1).slice(0, 4) };
+  A.contenido[l.id] = cont; A.cacheOrden = [...A.cacheOrden.filter(x => x !== l.id), l.id];
+  while (A.cacheOrden.length > 25) delete A.contenido[A.cacheOrden.shift()];
+  A._ts = Date.now(); LS.set("aprender", A);
+  return cont;
+}
+function proximaLeccion(){
+  for (const c of A.cursos) { if (c.tipo === "libro") continue; const l = c.lecciones.find(x => !x.hecha); if (l) return { c, l }; }
+  for (const c of A.cursos) { const l = c.lecciones.find(x => !x.hecha); if (l) return { c, l }; }
+  return null;
+}
+
+// ---------- pantalla de la solapa ----------
+let apSel = { temas:new Set(), min:10 };
+function renderAprender(){
+  const el = $("#apBody"); if (!el) return;
+  const due = vencidas().length, bd = $("#apBadge"); bd.hidden = !due; bd.textContent = due;
+  if (!A.plan) {
+    el.innerHTML = `<div class="card sun"><h2>Aprendé algo nuevo cada día</h2><p>Lecciones cortas en tarjetas, hechas para vos, con preguntas para fijar lo aprendido y repasos que vuelven justo cuando te los estás por olvidar.</p></div>
+      <div class="sec"><h2>¿Qué te gustaría aprender?</h2><div class="sub">Elegí uno o más.</div>
+        <div class="chipsel" id="apTemas">${TEMAS_AP.map(t => `<button data-aptema="${esc(t)}" aria-pressed="${apSel.temas.has(t)}">${esc(t)}</button>`).join("")}</div>
+        <input class="in" id="apExtra" placeholder="Otra cosa (ej.: vinos, astronomía, historia del rock)"></div>
+      <div class="sec"><h2>¿Cuánto tiempo por día?</h2><div class="seg" id="apMin">${[5, 10, 15].map(n => `<button data-apmin="${n}" aria-pressed="${apSel.min === n}">${n} min</button>`).join("")}</div></div>
+      <div class="sec"><h2>¿Para qué?</h2><select class="in" id="apMotivo"><option>Curiosidad</option><option>Crecer en mi trabajo</option><option>Crecimiento personal</option><option>Mantener la mente activa</option><option>Ayudar a mis hijos o nietos</option></select></div>
+      <button class="btn" id="apCrear">Armar mi plan</button><div id="apEstado"></div>`;
+    return;
+  }
+  const nx = proximaLeccion(), hoyHecha = A.cursos.some(c => c.lecciones.some(l => l.hecha === hoy()));
+  const caminos = A.cursos.filter(c => c.tipo !== "libro"), libros = A.cursos.filter(c => c.tipo === "libro");
+  const cursoHTML = c => { const h = c.lecciones.filter(l => l.hecha).length;
+    return `<details class="curso"><summary><b>${esc(c.titulo)}</b><small>${esc(c.descripcion || c.tema)}</small><div class="prog"><i style="width:${Math.round(h / Math.max(1, c.lecciones.length) * 100)}%"></i></div><small>${h} de ${c.lecciones.length} ${c.lecciones.length === 1 ? "lección" : "lecciones"}</small></summary>
+      ${c.lecciones.map((l, i) => `<button class="lesrow${l.hecha ? " ok" : ""}" data-les="${c.id}:${l.id}"><span class="n">${l.hecha ? "✓" : i + 1}</span><span>${esc(l.titulo)}</span></button>`).join("")}
+      <button class="lesrow" data-delcurso="${c.id}" style="color:var(--warn)"><span class="n">✕</span><span>Borrar este ${c.tipo === "libro" ? "resumen" : "camino"}</span></button></details>`; };
+  el.innerHTML = `<div class="apstats"><div class="apstat fuego"><b>${racha()}</b><span>días seguidos</span></div><div class="apstat"><b>${A.hechas}</b><span>lecciones</span></div><div class="apstat"><b>${A.xp}</b><span>puntos</span></div></div>
+    ${nx ? `<div class="hoyles"><small>${hoyHecha ? "¿Una más?" : "Tu lección de hoy"} · ${esc(nx.c.titulo)}</small><h2>${esc(nx.l.titulo)}</h2><p>Unos ${(A.plan && A.plan.minutos) || 10} minutos, en tarjetas, con 3 preguntas al final.</p><button class="btn" data-les="${nx.c.id}:${nx.l.id}">Empezar</button></div>`
+      : `<div class="card"><h2>¡Terminaste todos tus caminos!</h2><p class="note">Sumá un tema nuevo abajo para seguir aprendiendo.</p></div>`}
+    ${due ? `<div class="card sun"><h2>Repaso del día</h2><p>Tenés ${due} ${due === 1 ? "pregunta" : "preguntas"} para repasar. Así lo que aprendiste no se olvida.</p><button class="btn" id="apRepaso">Repasar ahora</button></div>` : ""}
+    <div class="sec"><h2>Mis caminos</h2>${caminos.map(cursoHTML).join("") || `<div class="empty">Todavía no hay caminos.</div>`}
+      <form class="form" id="apCamForm"><div class="crow"><input class="in" id="apCamIn" placeholder="Sumar un tema (ej.: cómo invertir en Argentina)"><button class="btn" type="submit">Sumar</button></div></form></div>
+    <div class="sec"><h2>Resúmenes de libros</h2><div class="sub">Las ideas clave de un libro en 10 minutos.</div>${libros.map(cursoHTML).join("")}
+      <form class="form" id="apLibForm"><div class="crow"><input class="in" id="apLibIn" placeholder="Nombre del libro (ej.: Hábitos atómicos)"><button class="btn" type="submit">Resumir</button></div></form></div>
+    <div class="sec"><h2>Mis ideas guardadas</h2><div class="sub">Tocá “Guardar idea” en cualquier tarjeta para tenerla acá.</div>
+      ${A.ideas.length ? A.ideas.slice().reverse().map(x => `<div class="idea"><div class="tx">${esc(x.texto)}<small>${esc(x.fuente)} · ${esc(cuando(x.fecha))}</small></div><button class="del" data-sayidea="${x.id}" aria-label="Escuchar">${ICO.spk}</button><button class="del" data-delidea="${x.id}" aria-label="Borrar idea">${ICO.del}</button></div>`).join("") : `<div class="empty">Todavía no guardaste ideas.</div>`}</div>
+    <button class="btn alt" id="apReplan">Cambiar mis intereses y armar otro plan</button><div id="apEstado"></div>`;
+}
+
+// ---------- reproductor ----------
+let P = null;
+const ctxt = c => [c.titulo, c.texto, c.valor, ...(c.items || []), c.izq ? c.izq.titulo + ": " + (c.izq.items || []).join(", ") : "", c.der ? c.der.titulo + ": " + (c.der.items || []).join(", ") : "", c.autor ? "— " + c.autor : ""].filter(Boolean).join(". ");
+function cardHTML(c){
+  const t = c.titulo ? `<h3>${esc(c.titulo)}</h3>` : "", li = (xs, cls) => `<ol class="vis ${cls || ""}">${(xs || []).map(x => `<li><span>${esc(x)}</span></li>`).join("")}</ol>`;
+  switch (c.tipo) {
+    case "portada": return `<span class="k">${esc(P.c.tipo === "libro" ? "Resumen del libro" : P.c.titulo)}</span><h3>${esc(c.titulo || P.l.titulo)}</h3>${c.texto ? `<p>${esc(c.texto)}</p>` : ""}`;
+    case "lista": case "resumen": return t + li(c.items);
+    case "pasos": return t + li(c.items, "pasos");
+    case "comparacion": return t + `<div class="cmp"><div><b>${esc((c.izq || {}).titulo || "")}</b><ul>${((c.izq || {}).items || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div><b>${esc((c.der || {}).titulo || "")}</b><ul>${((c.der || {}).items || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+    case "dato": return `<div class="big">${esc(c.valor || "")}</div>${t}<p>${esc(c.texto || "")}</p>`;
+    case "cita": return `<blockquote>${esc(c.texto || "")}</blockquote>${c.autor ? `<span class="autor">— ${esc(c.autor)}</span>` : ""}`;
+    default: return t + `<p>${esc(c.texto || "")}</p>`;
+  }
+}
+function pintar(){
+  const card = $("#lesCard"), foot = $("#lesFoot"), tools = $("#lesTools"), prog = $("#lesProg");
+  card.className = "lcard"; tools.innerHTML = "";
+  if (P.fase === "cargando") { prog.innerHTML = ""; card.innerHTML = `<div class="thinking" style="justify-content:center"><i></i><i></i><i></i> Preparando tu lección…</div><p class="note" style="text-align:center">${esc(P.l.titulo)}</p>`; foot.innerHTML = ""; return; }
+  if (P.fase === "error") { card.innerHTML = `<h3>No pude preparar la lección</h3><p>${esc(P.err)}</p>`; foot.innerHTML = `<button class="btn" data-lesgo="reintentar">Probar de nuevo</button>`; return; }
+  const tot = P.cont ? P.cont.tarjetas.length + P.cont.quiz.length : 0;
+  const pos = P.fase === "cards" ? P.i : P.fase === "quiz" ? P.cont.tarjetas.length + P.qi : tot;
+  const diasTxt = () => racha() + (racha() === 1 ? " día seguido" : " días seguidos");
+  prog.innerHTML = Array.from({ length:P.fase === "repaso" ? 0 : tot }, (_, k) => `<i class="${k <= pos ? "on" : ""}"></i>`).join("");
+  if (P.fase === "cards") {
+    const c = P.cont.tarjetas[P.i] || {};
+    card.classList.add(c.tipo || "texto"); card.innerHTML = cardHTML(c);
+    tools.innerHTML = `<button class="listen" data-lesgo="oir">${ICO.spk}Escuchar</button>${c.tipo !== "portada" ? `<button class="listen" data-lesgo="idea">${ICO.check}Guardar idea</button>` : ""}`;
+    const ult = P.i === P.cont.tarjetas.length - 1;
+    foot.innerHTML = `${P.i ? `<button class="btn alt" data-lesgo="atras">Anterior</button>` : ""}<button class="btn" data-lesgo="adelante">${ult ? (P.cont.quiz.length ? "Hacer las preguntas" : "Terminar") : "Siguiente"}</button>`;
+  } else if (P.fase === "quiz" || P.fase === "repaso") {
+    const q = P.fase === "quiz" ? P.cont.quiz[P.qi] : P.cola[P.qi];
+    if (P.fase === "repaso") prog.innerHTML = `<span class="note">Repaso · ${P.qi + 1} de ${P.cola.length}</span>`;
+    card.innerHTML = `<h3>${esc(q.p)}</h3><div class="sec" style="gap:.5rem">${q.opciones.map((o, k) => `<button class="qopt${P.resp != null ? (k === q.correcta ? " ok" : k === P.resp ? " mal" : "") : ""}" data-qopt="${k}" ${P.resp != null ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
+      ${P.resp != null ? `<div class="qexp"><b>${P.resp === q.correcta ? "¡Bien!" : "Casi."}</b> ${esc(q.explicacion || "")}</div>` : ""}`;
+    foot.innerHTML = P.resp != null ? `<button class="btn" data-lesgo="qnext">Seguir</button>` : "";
+  } else {
+    card.classList.add("resumen");
+    card.innerHTML = P.esRepaso ? `<h3>¡Repaso hecho!</h3><p>Acertaste ${P.bien} de ${P.total}. Las que costaron vuelven antes; las que sabés, más adelante.</p><div class="big">+${P.bien * 2}</div><p>puntos · ${diasTxt()}</p>`
+      : `<h3>¡Lección completa!</h3><p>${P.cont.quiz.length ? "Acertaste " + P.bien + " de " + P.cont.quiz.length + ". Las preguntas se suman a tus repasos." : ""}</p><div class="big">+${10 + P.bien * 2}</div><p>puntos · ${diasTxt()}</p>`;
+    const nx = proximaLeccion();
+    foot.innerHTML = `<button class="btn alt" data-lesgo="cerrar">Listo</button>${!P.esRepaso && nx ? `<button class="btn" data-les="${nx.c.id}:${nx.l.id}">Siguiente lección</button>` : ""}`;
+  }
+}
+async function abrirLeccion(cid, lid){
+  const c = A.cursos.find(x => x.id === cid), l = c && c.lecciones.find(x => x.id === lid); if (!c || !l) return;
+  if (!conectado() && !A.contenido[l.id]) { abrirConexion(); return; }
+  pararVoz(); desbloquearAudio();
+  P = { c, l, fase:"cargando", i:0, qi:0, resp:null, bien:0 }; $("#lesSheet").hidden = false; pintar();
+  try { P.cont = await generarLeccion(c, l); if (P && P.l === l) { P.fase = "cards"; pintar(); } }
+  catch (e) { console.warn("leccion", e); if (P && P.l === l) { P.fase = "error"; P.err = e && e.code === "invalid_json" ? "La respuesta vino incompleta. Probá de nuevo." : aiErr(e); pintar(); } }
+}
+function terminarLeccion(){
+  const { c, l, cont } = P;
+  if (!l.hecha) { l.hecha = hoy(); A.hechas++; }
+  A.xp += 10 + P.bien * 2; marcarDia();
+  for (const q of cont.quiz) if (!A.repaso.some(r => r.p === q.p)) A.repaso.push({ id:nid(), p:q.p, opciones:q.opciones, correcta:q.correcta, explicacion:q.explicacion || "", caja:1, prox:masDias(1), origen:l.titulo });
+  if (A.repaso.length > 300) A.repaso = A.repaso.slice(-300);
+  P.fase = "fin"; saveAp(); pintar();
+  // dejo lista la próxima lección para que abra al instante
+  const nx = proximaLeccion(); if (nx && !A.contenido[nx.l.id] && conectado()) generarLeccion(nx.c, nx.l).catch(() => {});
+}
+function abrirRepaso(){
+  const cola = vencidas().slice(0, 10); if (!cola.length) { toast("No hay nada para repasar hoy."); return; }
+  pararVoz(); P = { fase:"repaso", cola, qi:0, resp:null, bien:0, total:cola.length, esRepaso:true, vistos:new Set() }; $("#lesSheet").hidden = false; pintar();
+}
+function responder(k){
+  const q = P.fase === "quiz" ? P.cont.quiz[P.qi] : P.cola[P.qi]; if (P.resp != null) return;
+  P.resp = k; const ok = k === q.correcta;
+  if (P.fase === "quiz") { if (ok) P.bien++; }
+  else {
+    const r = A.repaso.find(x => x.id === q.id);
+    if (r) { if (ok) { r.caja = Math.min(r.caja + 1, 6); r.prox = masDias(INTERVALO[r.caja]); } else { r.caja = 1; r.prox = masDias(1); } }
+    if (ok && !P.vistos.has(q.id)) P.bien++;
+    if (!ok && !P.vistos.has(q.id)) P.cola.push(q);   // la que costó vuelve al final de esta misma sesión
+    P.vistos.add(q.id);
+  }
+  pintar();
+}
+function lesAccion(a){
+  if (!P) return;
+  if (a === "cerrar") { $("#lesSheet").hidden = true; pararVoz(); P = null; renderAprender(); return; }
+  if (a === "reintentar") { const { c, l } = P; abrirLeccion(c.id, l.id); return; }
+  if (a === "oir") { const c = P.cont.tarjetas[P.i]; if (c) hablar(ctxt(c)); return; }
+  if (a === "idea") { const c = P.cont.tarjetas[P.i]; if (!c) return; const tx = ctxt(c).slice(0, 500);
+    if (!A.ideas.some(x => x.texto === tx)) { A.ideas.push({ id:nid(), texto:tx, fuente:P.c.titulo, fecha:hoy() }); A._ts = Date.now(); LS.set("aprender", A); } toast("Idea guardada."); return; }
+  if (a === "atras") { P.i = Math.max(0, P.i - 1); pararVoz(); pintar(); return; }
+  if (a === "adelante") { pararVoz(); if (P.i < P.cont.tarjetas.length - 1) { P.i++; pintar(); } else if (P.cont.quiz.length) { P.fase = "quiz"; P.qi = 0; P.resp = null; pintar(); } else terminarLeccion(); return; }
+  if (a === "qnext") {
+    P.resp = null;
+    if (P.fase === "quiz") { if (P.qi < P.cont.quiz.length - 1) { P.qi++; pintar(); } else terminarLeccion(); }
+    else { if (P.qi < P.cola.length - 1) { P.qi++; pintar(); } else { A.xp += P.bien * 2; marcarDia(); P.fase = "fin"; saveAp(); pintar(); } }
+  }
+}
+// deslizar con el dedo entre tarjetas
+(() => { let x0 = null; const el = $("#lesCard");
+  el.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive:true });
+  el.addEventListener("touchend", e => { if (x0 == null || !P || P.fase !== "cards") return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) lesAccion(dx < 0 ? "adelante" : "atras"); }); })();
 
 /* ================= links guardados ================= */
 function dominioDe(u, t){ const tt = String(t || ""); if (/^[\w-]+(\.[\w-]+)+$/.test(tt)) return tt.replace(/^www\./, "");
@@ -1540,7 +1826,7 @@ const docTs = (k, v) => /^chat-/.test(k) ? Math.max(0, ...(v.msgs || []).map(x =
 // Junta lo que llegó con lo de este equipo. Devuelve true si cambió algo acá.
 function fusionar(k, rem){
   const loc = LS.get(k);
-  if (k === "memoria" || k === "cfg") {
+  if (k === "memoria" || k === "cfg" || k === "aprender") {
     if (!loc || (rem._ts || 0) > (loc._ts || 0)) {
       let nv = rem;
       if (k === "cfg" && loc) nv = Object.assign({}, rem, { keys:Object.assign({}, loc.keys, rem.keys), lists:Object.assign({}, loc.lists, rem.lists), models:Object.assign({}, loc.models, rem.models) });
@@ -1576,7 +1862,7 @@ async function sincronizar(){
     let cambio = false;
     for (const [k, d] of Object.entries(r.docs || {})) { if (!SYNCABLE(k)) continue; try { if (fusionar(k, await descifrar(d.c))) cambio = true; } catch (e) { console.warn("sync", k, e); } }
     setSync({ last:r.s || 0 });
-    if (cambio && !S.busy) { S.mem = normMem(LS.get("memoria")); cargarDatos(); renderAll(); if (!$("#conSheet").hidden) renderConexion(); }
+    if (cambio && !S.busy) { S.mem = normMem(LS.get("memoria")); A = cargarAp(); cargarDatos(); renderAll(); if (!$("#conSheet").hidden) renderConexion(); }
     // 2) subir lo cambiado acá
     const dirty = Object.keys(syncSt().dirty || {});
     if (dirty.length) {
@@ -1702,6 +1988,20 @@ document.addEventListener("click", e => {
     else { if (S.busy && msgKey(S.chat.msgs[S.chat.msgs.length - 1] || {}) === k) return; S.chat.msgs = S.chat.msgs.filter(x => msgKey(x) !== k); S.chat.borrados = [...(S.chat.borrados || []), k]; saveChat(); }
     renderChat(); toast("Mensaje borrado."); return;
   }
+  if (d.aptema) { const tm = d.aptema; apSel.temas.has(tm) ? apSel.temas.delete(tm) : apSel.temas.add(tm); t.setAttribute("aria-pressed", apSel.temas.has(tm)); return; }
+  if (d.apmin) { apSel.min = Number(d.apmin); document.querySelectorAll("#apMin button").forEach(b => b.setAttribute("aria-pressed", b === t)); return; }
+  if (t.id === "apCrear") { const extra = $("#apExtra").value.trim(), temas = [...apSel.temas]; if (!temas.length && !extra) { toast("Elegí al menos un tema."); return; }
+    if (!conectado()) { abrirConexion(); return; }
+    t.disabled = true; t.textContent = "Armando tu plan…"; $("#apEstado").innerHTML = `<div class="status ok"><span class="thinking"><i></i><i></i><i></i></span> Pensando tus caminos de aprendizaje…</div>`;
+    crearPlan(temas.length ? temas : [extra], apSel.min, $("#apMotivo").value, extra).then(() => toast("¡Tu plan está listo!")).catch(e => { console.warn(e); t.disabled = false; t.textContent = "Armar mi plan"; $("#apEstado").innerHTML = `<div class="status err">${esc(aiErr(e))}</div>`; }); return; }
+  if (t.id === "apReplan") { A.plan = null; apSel = { temas:new Set(), min:10 }; renderAprender(); $("#main").scrollTop = 0; return; }
+  if (t.id === "apRepaso") { abrirRepaso(); return; }
+  if (d.les) { const [cid, lid] = d.les.split(":"); abrirLeccion(cid, lid); return; }
+  if (d.lesgo) { lesAccion(d.lesgo); return; }
+  if (d.qopt !== undefined) { responder(Number(d.qopt)); return; }
+  if (d.delcurso) { if (!t.dataset.sure) { confirmar(t); return; } const c = A.cursos.find(x => x.id === d.delcurso); if (c) c.lecciones.forEach(l => delete A.contenido[l.id]); A.cursos = A.cursos.filter(x => x.id !== d.delcurso); saveAp(); toast("Borrado."); return; }
+  if (d.delidea) { A.ideas = A.ideas.filter(x => x.id !== d.delidea); saveAp(); return; }
+  if (d.sayidea) { const x = A.ideas.find(i => i.id === d.sayidea); if (x) { desbloquearAudio(); hablar(x.texto); } return; }
   if (d.an) { abrirAnalisis(d.an); return; }
   if (d.delan) { if (!t.dataset.sure) { confirmar(t); return; } S.mem.salud.analisis = S.mem.salud.analisis.filter(x => x.id !== d.delan); $("#anSheet").hidden = true; saveMem(); toast("Análisis borrado."); return; }
   if (d.anpreg) { const a = S.mem.salud.analisis.find(x => x.id === d.anpreg); if (!a) return; $("#anSheet").hidden = true; setTab("charlar");
@@ -1739,6 +2039,9 @@ document.addEventListener("submit", e => {
   if (f.id === "catRenForm") { const nv = v("catRenIn").slice(0, 40), viejo = S.linkCat; if (!nv || !viejo) return;
     const ex = [...new Set(m.links.map(l => l.cat))].find(c => c.toLowerCase() === nv.toLowerCase() && c !== viejo);
     m.links.forEach(l => { if (l.cat === viejo) l.cat = ex || nv; }); S.linkCat = ex || nv; saveMem(); toast(ex ? "Lo junté con “" + ex + "”." : "Nombre cambiado."); return; }
+  if (f.id === "apCamForm") { const tm = v("apCamIn"); if (!tm) return; if (!conectado()) { abrirConexion(); return; } const b = f.querySelector("button"); b.disabled = true; b.textContent = "Armando…";
+    sumarCamino(tm).then(c => { b.disabled = false; b.textContent = "Sumar"; if (c) { f.reset(); toast("Camino listo: " + c.titulo); } else toast("No pude armar el camino. Probá de nuevo."); }); return; }
+  if (f.id === "apLibForm") { const lb = v("apLibIn"); if (!lb) return; if (!conectado()) { abrirConexion(); return; } f.reset(); const c = sumarLibro(lb); abrirLeccion(c.id, c.lecciones[0].id); return; }
   if (f.id === "linkForm") { let u = v("linkU"); if (!u) return; if (!/^https?:\/\//.test(u)) u = "https://" + u; const cat = guardarLinks([{ u, t:v("linkT") || "" }], v("linkC") || "Varios"); f.reset(); saveMem(); toast(cat ? "Guardado en “" + cat + "”." : "Ese link ya estaba guardado."); return; }
   if (f.id === "wxForm") { const q = v("wxQ"); if (!q) return; $("#wxRes").innerHTML = `<div class="note">Buscando…</div>`;
     buscarLugares(q).then(rs => { S.lugaresRes = rs; $("#wxRes").innerHTML = rs.length ? rs.map((L, i) => `<button data-lugar="${i}"><b>${esc(L.nombre)}</b><small>${esc(L.detalle)}</small></button>`).join("") : `<div class="note">No encontré “${esc(q)}”. Probá con otro nombre.</div>`; }).catch(() => { $("#wxRes").innerHTML = `<div class="note">No pude buscar. Revisá internet.</div>`; }); return; }
@@ -1752,6 +2055,7 @@ $("#histQ").addEventListener("input", () => renderHist());
 $("#linkQ").addEventListener("input", renderLinks);
 $("#anBtn").onclick = () => $("#anIn").click();
 $("#anIn").onchange = e => { const fs = e.target.files; subirAnalisis(fs).finally(() => { e.target.value = ""; }); };
+$("#lesClose").onclick = () => lesAccion("cerrar");
 $("#anClose").onclick = () => { $("#anSheet").hidden = true; };
 $("#anSheet").addEventListener("click", e => { if (e.target.id === "anSheet") $("#anSheet").hidden = true; });
 $("#wxClose").onclick = () => { $("#wxSheet").hidden = true; };
