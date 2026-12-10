@@ -334,6 +334,15 @@ select.in{appearance:auto}
 .qopt.ok{border-color:var(--ok);background:var(--ok-soft)}
 .qopt.mal{border-color:var(--warn);background:var(--warn-soft)}
 .qexp{font-size:.92rem;background:var(--surface2);border-radius:12px;padding:.7rem .9rem}
+.cite{display:inline-block;font-size:.72rem;font-weight:700;color:var(--accent);background:var(--surface2);border-radius:99px;padding:0 .5rem;margin-left:.2rem;text-decoration:none;white-space:nowrap;max-width:12rem;overflow:hidden;text-overflow:ellipsis;vertical-align:baseline}
+.ncards{display:flex;flex-direction:column;gap:.6rem;margin:.5rem 0}
+.ncard{border:1px solid var(--line);border-radius:14px;padding:.7rem .8rem;background:var(--bg);display:flex;flex-direction:column;gap:.3rem}
+.ncard .sec{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.ncard b{font-size:.98rem;line-height:1.3}
+.ncard p{margin:0;font-size:.9rem}
+.ncard a{align-self:flex-start;display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;font-weight:700;text-decoration:none;color:var(--accent);border:1.5px solid var(--line);border-radius:99px;padding:.3rem .75rem;min-height:36px}
+.ncard a svg{width:15px;height:15px}
+.ncard small{color:var(--muted);font-size:.75rem}
 .banner{margin:0 16px;border-radius:14px;padding:.6rem .9rem;background:var(--sun-soft);color:var(--fg);font-size:.9rem;display:flex;gap:.6rem;align-items:center}
 .banner button{border:0;background:var(--accent);color:var(--accent-fg);border-radius:10px;padding:.4rem .8rem;font-weight:700;margin-left:auto}
 </style>
@@ -494,6 +503,8 @@ select.in{appearance:auto}
       <button class="btn alt" id="vozTest" type="button">Probar esta voz</button>
     </div>
     <div><span class="l">Velocidad de la voz</span><div class="seg" id="rateSeg"><button data-r="0.8">Lenta</button><button data-r="0.95">Normal</button><button data-r="1.1">Rápida</button></div></div>
+    <div><span class="l">Inteligencia</span><div class="seg" id="intSeg"><button data-int="max">Máxima (piensa más)</button><button data-int="rapida">Rápida</button></div>
+      <div class="note" style="margin-top:.3rem">Máxima usa el modelo más capaz de tu IA (por ejemplo Gemini Pro): responde mejor pero tarda unos segundos más.</div></div>
     <label class="toggle" for="cfgBuscar"><span>Buscar en internet cuando haga falta (médicos, noticias, direcciones)</span><input type="checkbox" id="cfgBuscar"></label>
     <label class="toggle" for="cfgAuto"><span>Mandar solo lo que dicto con el micrófono</span><input type="checkbox" id="cfgAuto"></label>
     <div class="card" id="syncCard" style="display:flex;flex-direction:column;gap:.5rem"></div>
@@ -713,17 +724,44 @@ const textOf = r => (r.content || []).filter(b => b.type === "text").map(b => b.
 const PIDE_WEB = /(busc|averigu|noticia|diario|pas[oó] hoy|clima|pron[oó]stico|d[oó]nde (queda|hay|est[aá])|direcci[oó]n|tel[eé]fono de|horario|farmacia|m[eé]dic|doctor|especialista|cl[ií]nica|hospital|turno|plomer|electricist|gasista|cerrajer|t[eé]cnico|precio|cu[aá]nto (sale|cuesta)|partido|resultado|jubilaci[oó]n|anses|pami|feriado|tr[aá]mite)/i;
 
 // Una función para cualquier proveedor. turns: [{role, text, image?{type,data}}]. Devuelve {text, fuentes}
-async function llm({ system, turns, onText, search = false, json = false, max = 3000, signal }){
+// Elige el modelo: el más capaz para charlar, uno rápido para tareas internas; si el fuerte falla, cae al de siempre
+function modeloFuerte(){
+  const p = prov(), ids = listOf().filter(x => !x.web).map(x => x.id), base = model();
+  if (S.mem.config.inteligencia === "rapida" || S.sinFuerte) return base;
+  if (p === "gemini") { const pro = ids.filter(i => /pro/.test(i) && !/(tts|image|vision|embed|live|computer|robot)/.test(i)).sort((a, b) => (vnum(b) - vnum(a)) || (/preview|exp/.test(a) - /preview|exp/.test(b))); return pro[0] || base; }
+  if (p === "anthropic") return ids.includes("claude-opus-5-5") ? "claude-opus-5-5" : base;
+  if (p === "groq") return ids.find(i => /gpt-oss-120b/.test(i)) || base;
+  return base;
+}
+function modeloRapido(){
+  const p = prov(), ids = listOf().filter(x => !x.web).map(x => x.id), base = model();
+  if (p === "gemini") { const fl = ids.filter(i => /flash/.test(i) && !/(lite|tts|image|live|exp)/.test(i)).sort((a, b) => (vnum(b) - vnum(a)) || (/preview/.test(a) - /preview/.test(b))); return fl[0] || base; }
+  if (p === "anthropic") return ids.find(i => /haiku-5/.test(i)) || ids.find(i => /sonnet-5/.test(i)) || base;
+  return base;
+}
+async function llm(o){
+  const hasImg = o.turns.some(t => (t.images || (t.image ? [t.image] : [])).length);
+  if (hasImg) return llmBase(o);
+  const m = o.rapido ? modeloRapido() : modeloFuerte();
+  try { return await llmBase({ ...o, modelo:m }); }
+  catch (e) {
+    if (m !== model() && e && [400, 403, 404, 429, 500, 503].includes(e.status)) { if (!o.rapido) S.sinFuerte = true; return llmBase({ ...o, modelo:model() }); }
+    throw e;
+  }
+}
+async function llmBase({ system, turns, onText, search = false, json = false, max = 3000, signal, modelo, rapido }){
   const p = prov(); if (!conectado()) throw { code:"sin_conexion" };
   const adj = t => t.images || (t.image ? [t.image] : []);
-  const hasImg = turns.some(t => adj(t).length), m = hasImg ? visionModel() : model();
+  const hasImg = turns.some(t => adj(t).length), m = hasImg ? visionModel() : (modelo || model());
+  const conUrl = !hasImg && /https?:\/\//.test((turns[turns.length - 1] || {}).text || "");
   const fuentes = [], addSrc = (u, t) => { if (u && !fuentes.some(f => f.u === u) && fuentes.length < 5) fuentes.push({ u, t:t || u }); };
   if (p === "anthropic") {
     const c = await claudeClient();
     let messages = turns.map(t => ({ role:t.role, content: adj(t).length ? [...adj(t).map(a => a.type === "application/pdf" ? { type:"document", source:{ type:"base64", media_type:a.type, data:a.data } } : { type:"image", source:{ type:"base64", media_type:a.type, data:a.data } }), { type:"text", text:t.text }] : t.text }));
     const params = { model:m, max_tokens:Math.max(max, 4000), system, messages };
-    if (/(opus-5|opus-4-[5678]|sonnet-5|sonnet-4-6|fable|haiku-5)/.test(m)) params.output_config = { effort:"low" };
-    if (search) params.tools = [{ type:/(opus-5|opus-4-[678]|sonnet-5|sonnet-4-6)/.test(m) ? "web_search_20260209" : "web_search_20250305", name:"web_search", max_uses:3,
+    if (/(opus-5|opus-4-[5678]|sonnet-5|sonnet-4-6|fable|haiku-5)/.test(m)) params.output_config = { effort:rapido || S.mem.config.inteligencia === "rapida" ? "low" : "medium" };
+    if (search && conUrl && /(opus-5|opus-4-[678]|sonnet-5|sonnet-4-6)/.test(m)) params.tools = [{ type:"web_fetch_20260209", name:"web_fetch", max_uses:2 }];
+    if (search) params.tools = [...(params.tools || []), { type:/(opus-5|opus-4-[678]|sonnet-5|sonnet-4-6)/.test(m) ? "web_search_20260209" : "web_search_20250305", name:"web_search", max_uses:3,
       user_location:{ type:"approximate", country:"AR", timezone:"America/Argentina/Buenos_Aires", ...(S.mem.perfil.ciudad ? { city:S.mem.perfil.ciudad } : {}) } }];
     const conFallback = /^claude-(opus-5|fable-5-1|sonnet-5-5)/.test(m) && !S.sinFallback;
     let acc = "";
@@ -751,10 +789,11 @@ async function llm({ system, turns, onText, search = false, json = false, max = 
     const body = { systemInstruction:{ parts:[{ text:system }] },
       contents: turns.map(t => ({ role:t.role === "assistant" ? "model" : "user", parts:[ ...adj(t).map(a => ({ inline_data:{ mime_type:a.type, data:a.data } })), { text:t.text } ] })),
       generationConfig:{ maxOutputTokens:Math.max(max, 8192), ...(json ? { responseMimeType:"application/json" } : {}) } };
-    if (search && !json) body.tools = [{ google_search:{} }];
+    if (search && !json) body.tools = conUrl ? [{ google_search:{} }, { url_context:{} }] : [{ google_search:{} }];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`;
     const res = await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json", "x-goog-api-key":keyOf() }, body:JSON.stringify(body), signal });
     if (!res.ok) throw await httpErr(res);
+    let gmeta = null;
     let acc = "";
     await readSSE(res, j => {
       if (j.promptFeedback && j.promptFeedback.blockReason) throw { code:"refusal" };
@@ -762,7 +801,9 @@ async function llm({ system, turns, onText, search = false, json = false, max = 
       const t = ((cand.content || {}).parts || []).map(x => x.thought ? "" : (x.text || "")).join("");
       if (t) { acc += t; onText && onText(acc); }
       ((cand.groundingMetadata || {}).groundingChunks || []).forEach(g => g.web && addSrc(g.web.uri, g.web.title));
+      if (cand.groundingMetadata && (cand.groundingMetadata.groundingSupports || []).length) gmeta = cand.groundingMetadata;
     }, signal);
+    if (gmeta && onText) acc = citar(acc, gmeta);
     return { text:acc, fuentes };
   }
   // Groq y OpenRouter: mismo formato de chat
@@ -789,6 +830,21 @@ async function llm({ system, turns, onText, search = false, json = false, max = 
   }, signal);
   return { text:acc, fuentes };
 }
+// Pone el link de la fuente al lado de cada frase que salió de una búsqueda (Gemini)
+function citar(txt, gm){
+  const ch = gm.groundingChunks || [], sup = (gm.groundingSupports || []).slice().sort((a, b) => ((b.segment || {}).endIndex || 0) - ((a.segment || {}).endIndex || 0));
+  const corte = txt.indexOf(MARK); let vis = corte >= 0 ? txt.slice(0, corte) : txt; const resto = corte >= 0 ? txt.slice(corte) : "";
+  const hechos = new Set();
+  for (const sp of sup) {
+    const seg = sp.segment && sp.segment.text; if (!seg || seg.length < 12 || hechos.has(seg)) continue;
+    const pos = vis.indexOf(seg); if (pos < 0) continue;
+    const idx = (sp.groundingChunkIndices || []).filter(i => ch[i] && ch[i].web).slice(0, 2); if (!idx.length) continue;
+    hechos.add(seg);
+    const links = idx.map(i => ` [${String(ch[i].web.title || "fuente").replace(/[\[\]()]/g, "").replace(/^www\./, "")}](${ch[i].web.uri})`).join("");
+    vis = vis.slice(0, pos + seg.length) + links + vis.slice(pos + seg.length);
+  }
+  return vis + resto;
+}
 function parseJSON(t){
   const s = String(t).replace(/```(?:json)?/gi, ""), a = s.search(/[[{]/), b = Math.max(s.lastIndexOf("}"), s.lastIndexOf("]"));
   if (a < 0 || b < a) throw { code:"invalid_json" };
@@ -813,7 +869,7 @@ const SILENCIO = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+
 function desbloquearAudio(){ try { if (audio.dataset.ok) return; audio.src = SILENCIO; const p = audio.play(); if (p && p.then) p.then(() => { audio.dataset.ok = "1"; }).catch(() => {}); } catch {} }
 function pararVoz(){ try { speechSynthesis.cancel(); } catch {} try { audio.pause(); } catch {} }
 function limpiarVoz(t){
-  return String(t).replace(/https?:\/\/\S+/g, "").replace(/\*\*?|__|#+ /g, "").replace(/^\s*[-•]\s*/gm, "")
+  return String(t).replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1").replace(/https?:\/\/\S+/g, "").replace(/\*\*?|__|#+ /g, "").replace(/^\s*[-•]\s*/gm, "")
     .replace(/(\d{1,2}):(\d{2})/g, (m, h, mi) => mi === "00" ? h + " horas" : h + " y " + mi)
     .replace(/\bDr\.\s/g, "doctor ").replace(/\bDra\.\s/g, "doctora ").replace(/°C?/g, " grados")
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").replace(/\s+/g, " ").trim();
@@ -887,6 +943,69 @@ function hablar(t){
   else vozTelefono(texto);
 }
 
+/* ================= noticias del día: titulares reales + link de cada nota ================= */
+const GN = s => "https://news.google.com/rss" + s + (s.includes("?") ? "&" : "?") + "hl=es-419&gl=AR&ceid=AR:es-419";
+const FEEDS = { portada:GN(""), pais:GN("/headlines/section/topic/NATION"), economia:GN("/headlines/section/topic/BUSINESS"), mundo:GN("/headlines/section/topic/WORLD"),
+  deportes:GN("/headlines/section/topic/SPORTS"), tecnologia:GN("/headlines/section/topic/TECHNOLOGY"), salud:GN("/headlines/section/topic/HEALTH"),
+  ciencia:GN("/headlines/section/topic/SCIENCE"), espectaculos:GN("/headlines/section/topic/ENTERTAINMENT") };
+const SECC = { portada:"Lo más importante", pais:"País", economia:"Economía", mundo:"Mundo", deportes:"Deportes", tecnologia:"Tecnología", salud:"Salud", ciencia:"Ciencia", espectaculos:"Espectáculos", local:"Tu zona" };
+const PIDE_NOTICIAS = /\b(noticias?|titulares|diarios?|qu[eé] (pas[oó]|hay de nuevo)|novedades del d[ií]a|actualidad|resumen del d[ií]a)\b/i;
+function feedsPara(txt){
+  const t = txt.toLowerCase(), k = [];
+  if (/deport|f[uú]tbol|river|boca|partido|tenis|f1|selecci/.test(t)) k.push("deportes");
+  if (/econom|d[oó]lar|inflaci|mercado|finanz|plata|precio/.test(t)) k.push("economia");
+  if (/mundo|internacional|exterior|eeuu|europa/.test(t)) k.push("mundo");
+  if (/tecnolog|inteligencia artificial|\bia\b|celular|internet/.test(t)) k.push("tecnologia");
+  if (/salud|m[eé]dic/.test(t)) k.push("salud");
+  if (/ciencia|espacio|astronom/.test(t)) k.push("ciencia");
+  if (/espect[aá]culo|famos|tele|cine|m[uú]sica|show/.test(t)) k.push("espectaculos");
+  if (/pa[ií]s|pol[ií]tic|gobierno|congreso|elecci/.test(t)) k.push("pais");
+  const c = (S.mem.perfil.ciudad || "").split(/[ ,]/)[0];
+  if (c && (t.includes(c.toLowerCase()) || /\blocal|mi (zona|ciudad|provincia)/.test(t))) k.push("local");
+  return k.length ? k : ["portada", "pais", "economia", "mundo", "deportes", ...(S.mem.perfil.ciudad ? ["local"] : [])];
+}
+const haceCuanto = f => { const t = Date.parse(String(f).replace(" ", "T") + "Z"); if (!t) return ""; const h = Math.round((Date.now() - t) / 3600e3); const d = Math.round(h / 24); return h < 1 ? "recién" : h < 24 ? "hace " + h + " h" : d <= 1 ? "ayer" : "hace " + d + " días"; };
+async function leerFeed(url){
+  const cache = LS.get("ncache") || {}, c = cache[url];
+  if (c && Date.now() - c.ts < 20 * 60e3) return c.items;
+  const j = await getJSON("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url));
+  if (j.status !== "ok") throw new Error(j.message || "rss");
+  const items = (j.items || []).map(i => { const m = String(i.title || "").match(/^(.*) - ([^-]{2,60})$/);
+    return { t:(m ? m[1] : i.title || "").trim(), medio:(m ? m[2] : i.author || "").trim(), u:i.link, f:i.pubDate,
+      rel:String(i.description || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().slice(0, 300) }; });
+  for (const k of Object.keys(cache)) if (Date.now() - cache[k].ts > 6 * 3600e3) delete cache[k];
+  cache[url] = { ts:Date.now(), items }; LS.set("ncache", cache);
+  return items;
+}
+async function armarNoticias(texto, ai, signal){
+  const keys = feedsPara(texto);
+  const urls = keys.map(k => k === "local" ? GN("/headlines/section/geo/" + encodeURIComponent(S.mem.perfil.ciudad)) : FEEDS[k]);
+  const res = await Promise.allSettled(urls.map((u, i) => leerFeed(u).then(items => items.map(x => ({ ...x, sec:keys[i] })))));
+  const vistos = new Set();
+  let items = res.filter(r => r.status === "fulfilled").flatMap(r => r.value).filter(x => { const k = x.t.toLowerCase().replace(/[^a-z0-9áéíóúñ ]/g, "").slice(0, 45); if (!x.t || vistos.has(k)) return false; vistos.add(k); return true; });
+  if (items.length < 4) return false;
+  items = items.slice(0, 70).map((x, i) => ({ ...x, id:i }));
+  const lista = items.map(x => `${x.id}. [${SECC[x.sec]}] ${x.t} (${x.medio}, ${haceCuanto(x.f)})${(() => { const o = x.rel.replace(x.t, "").replace(x.medio, "").trim(); return o.length > 20 ? " · otros títulos: " + o.slice(0, 150) : ""; })()}`).join("\n");
+  const conBusq = ["gemini", "anthropic"].includes(prov()) && S.mem.config.buscar;
+  const r = await llm({ system:"Sos un editor de noticias argentino excelente. Respondés con un único objeto JSON válido y nada más.", json:!conBusq, search:conBusq, max:5000, signal, turns:[{ role:"user", text:
+`La persona (${perfilTxt() || "sin más datos"}) pidió: "${texto}". Hoy es ${fechaLarga(hoy())}. Estos son los titulares REALES de ahora en Google Noticias Argentina, numerados:
+${lista}
+
+Armá su resumen de noticias como un buen editor: elegí entre 6 y 8 (o las que haya del tema si pidió algo puntual), las más importantes y relevantes para esta persona, con variedad de secciones, sin repetir la misma noticia de distintos medios.
+Para cada una escribí un resumen de 2 o 3 frases en español rioplatense, claro y concreto: qué pasó, con el dato clave (cifras, nombres, fechas), y por qué importa o cómo le puede afectar. ${conBusq ? "Buscá en internet cada noticia elegida para entenderla bien y que el resumen sea preciso y actual." : "Usá solo lo que dicen los títulos, sin inventar detalles."} Tono neutral en política, sin alarmismo.
+Respondé SOLO: {"intro":"una frase de entrada","noticias":[{"id":0,"seccion":"Economía","resumen":"…"}],"cierre":"una pregunta corta ofreciendo profundizar o seguir algún tema"}` }] });
+  const j = parseJSON(r.text);
+  const sel = (j.noticias || []).map(n => { const it = items[Number(n.id)]; return it ? { t:it.t, medio:it.medio, u:it.u, f:it.f, sec:String(n.seccion || SECC[it.sec]).slice(0, 30), res:String(n.resumen || "").slice(0, 600) } : null; }).filter(Boolean).slice(0, 10);
+  if (!sel.length) return false;
+  ai.noticias = sel; ai.intro = String(j.intro || "Esto es lo más importante de hoy:"); ai.cierre = String(j.cierre || "");
+  ai.t = ai.intro + "\n" + sel.map(n => `- **${n.t}** [${n.medio}](${n.u}): ${n.res}`).join("\n") + (ai.cierre ? "\n" + ai.cierre : "");
+  ai.fuentes = [];
+  ai.opciones = sel.slice(0, 3).map(n => "Contame más: " + n.t.replace(/\s+\S*$/, "").slice(0, 38) + "…");
+  const cat = guardarLinks(sel.map(n => ({ u:n.u, t:n.t + " (" + n.medio + ")" })), "Noticias");
+  ai.notas = cat ? ["Links guardados en “Noticias”"] : [];
+  return true;
+}
+
 /* ================= agendar con palabras ================= */
 const NUM_MES = { enero:0, febrero:1, marzo:2, abril:3, mayo:4, junio:5, julio:6, agosto:7, septiembre:8, setiembre:8, octubre:9, noviembre:10, diciembre:11 };
 function leerAgenda(txt){
@@ -916,7 +1035,7 @@ async function agendarTexto(txt){
   let ops = null;
   if (conectado()) {
     try {
-      const r = await llm({ system:"Respondés únicamente con JSON válido, sin texto antes ni después.", json:true, max:700, turns:[{ role:"user", text:
+      const r = await llm({ system:"Respondés únicamente con JSON válido, sin texto antes ni después.", json:true, rapido:true, max:700, turns:[{ role:"user", text:
 `Hoy es ${fechaLarga(hoy())} de ${new Date().getFullYear()} (${hoy()}). La persona quiere anotar en su agenda: "${txt}".
 Convertilo en una o más entradas. Si menciona un día (aunque sea "mañana", "el jueves", "el 25", "18 de octubre"), es una cita con la fecha real AAAA-MM-DD (si esa fecha ya pasó este año, usá el año que viene) y la hora HH:MM si la dice. El título corto y claro, con mayúscula inicial (ej.: "Día de la Madre", "Turno cardiólogo"). Si no menciona día, es un pendiente.
 Respondé SOLO: {"items":[{"op":"cita","titulo":"…","fecha":"AAAA-MM-DD","hora":"","lugar":"","nota":""}]} o {"items":[{"op":"pendiente","texto":"…","tipo":"medico|arreglo|tramite|compra|llamar|otro"}]}` }] });
@@ -1035,7 +1154,7 @@ function md(t){
   const lines = esc(t).split(/\n/); let html = "", ul = false;
   for (let ln of lines) {
     if (/^\s*([-*_])\1{2,}\s*$/.test(ln)) continue;
-    ln = ln.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:]|$)/g, "$1<i>$2</i>").replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    ln = ln.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:]|$)/g, "$1<i>$2</i>").replace(/\[([^\]]{1,90})\]\((https?:\/\/[^\s)]+)\)/g, '<a class="cite" href="$2" target="_blank" rel="noopener">$1</a>').replace(/(?<![\"'>=])(https?:\/\/[^\s<)\"]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
     if (/^\s*[-•*]\s+/.test(ln)) { if (!ul) { html += "<ul>"; ul = true; } html += "<li>" + ln.replace(/^\s*[-•*]\s+/, "") + "</li>"; continue; }
     if (ul) { html += "</ul>"; ul = false; }
     if (ln.trim()) html += "<p>" + ln.replace(/^#+\s*/, "") + "</p>";
@@ -1070,8 +1189,12 @@ function reglas(conWeb){
 
 ${S.mem.preferencias.length ? "CÓMO LE GUSTA QUE LE RESPONDAS (lo aprendiste de esta persona; seguilo SIEMPRE, por encima de las reglas generales):\n" + S.mem.preferencias.map(p => "- " + p.texto).join("\n") + "\n\n" : ""}CÓMO RESPONDER
 - Aprendé de la persona: si te corrige, se queja de algo ("no me pusiste…", "más corto", "siempre…") o te dice que algo le gustó, pedí disculpas breve si corresponde, corregilo en esta misma respuesta y guardalo como preferencia. Si busca seguido un tema, guardalo como interés.
-${S.mem.perfil.edad ? "- Tiene " + S.mem.perfil.edad + " años: adaptá los temas, los ejemplos, las sugerencias y las preguntas que le hacés a su edad y etapa de vida (estudio, trabajo, familia, jubilación, salud), sin mencionar la edad a cada rato.\n" : "- Todavía no sabés su edad: si viene al caso en la charla, preguntásela una vez para orientarte mejor.\n"}- Frases cortas y claras, sin palabras técnicas ni en inglés. Una idea por vez. En general menos de 120 palabras, salvo que pida más detalle.
-- Si das pasos o una lista, usá guiones cortos. No uses títulos, tablas, líneas separadoras ni emojis.
+${S.mem.perfil.edad ? "- Tiene " + S.mem.perfil.edad + " años: adaptá los temas, los ejemplos, las sugerencias y las preguntas que le hacés a su edad y etapa de vida (estudio, trabajo, familia, jubilación, salud), sin mencionar la edad a cada rato.\n" : "- Todavía no sabés su edad: si viene al caso en la charla, preguntásela una vez para orientarte mejor.\n"}- PENSÁ ANTES DE RESPONDER, como un asistente experto: entendé qué necesita de verdad (no solo lo que pregunta), considerá su contexto (memoria, ciudad, edad, clima, agenda) y respondé con lo más útil y concreto: datos precisos, nombres, cifras, pasos, opciones con pros y contras, y tu recomendación clara cuando corresponda.
+- Largo justo: breve y cálida para charlar; completa y ordenada cuando pide información, ayuda práctica o una explicación. Sin relleno, sin repetir la pregunta, sin frases de compromiso.
+- Claro y sin palabras técnicas innecesarias; si usás una, explicala en pocas palabras.
+- Si algo es incierto o puede haber cambiado, decilo. Nunca inventes datos, teléfonos, direcciones ni links.
+- Cuando uses información de internet, poné el link de la fuente al lado de cada dato o noticia, con formato [Nombre del medio](https://…) — solo links que aparezcan en tu búsqueda.
+- Si das pasos o una lista, usá guiones cortos y **negrita** para lo clave. No uses títulos con #, tablas, líneas separadoras ni emojis.
 - Si pide links, enlaces o fuentes, pasá las direcciones completas (https://…), una por renglón, con el nombre del medio. Usá las fuentes de tus respuestas anteriores (están entre corchetes en la charla) o buscá de nuevo.
 - Nunca dejes la respuesta vacía: siempre escribí algo para la persona antes de la línea ${MARK}.
 - Si algo no está claro, hacé UNA sola pregunta.
@@ -1165,6 +1288,11 @@ function msgHTML(x, i){
   const ultima = i >= 0 && i === S.chat.msgs.length - 1 && !S.verDia && !S.busy;
   const opc = ultima && (x.opciones || []).length ? `<div class="quick" style="margin-top:.6rem">${x.opciones.map(o => `<button data-q="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : "";
   const src = (x.fuentes || []).length ? `<div class="src"><span>Links</span>${x.fuentes.map(f => `<a href="${esc(f.u)}" target="_blank" rel="noopener"><b>${esc(dominio(f))}</b><span>${esc(f.t !== dominio(f) ? f.t : "Abrir")}</span>${ICO.ext}</a>`).join("")}</div>` : "";
+  if ((x.noticias || []).length && x.t) {
+    const cards = x.noticias.map(n => `<div class="ncard"><span class="sec">${esc(n.sec)}</span><b>${esc(n.t)}</b><p>${esc(n.res)}</p><small>${esc(n.medio)}${n.f ? " · " + esc(haceCuanto(n.f)) : ""}</small><a href="${esc(n.u)}" target="_blank" rel="noopener">Leer la nota en ${esc(n.medio || "el diario")}${ICO.ext}</a></div>`).join("");
+    return `<div class="msg ai">${xHTML(x)}<p>${esc(x.intro || "")}</p><div class="ncards">${cards}</div>${x.cierre ? `<p>${esc(x.cierre)}</p>` : ""}${opc}
+      ${i >= 0 ? `<div class="acts"><button class="listen" data-say="${i}">${ICO.spk}Escuchar</button>${acts}</div>` : ""}</div>`;
+  }
   return `<div class="msg ai">${x.t ? xHTML(x) : ""}${x.t ? md(x.t) : `<span class="thinking"><i></i><i></i><i></i> ${x.buscando ? "buscando…" : "pensando…"}</span>`}${x.t ? src : ""}${x.t ? opc : ""}
     ${x.t && i >= 0 ? `<div class="acts"><button class="listen" data-say="${i}">${ICO.spk}Escuchar</button>${acts}${!x.err ? `<button class="meh" data-meh="${i}">No me sirvió</button>` : ""}</div>` : ""}</div>`;
 }
@@ -1201,7 +1329,7 @@ async function temasDias(){
   const faltan = diasSemana().filter(d => !d.tema);
   if (!faltan.length) { LS.set("temasAt", hoy()); return; }
   try {
-    const r = await llm({ system:"Respondés únicamente con JSON válido, sin texto antes ni después.", json:true, max:800, turns:[{ role:"user", text:
+    const r = await llm({ system:"Respondés únicamente con JSON válido, sin texto antes ni después.", json:true, rapido:true, max:800, turns:[{ role:"user", text:
 `Para cada día, escribí de 2 a 5 palabras que recuerden de qué se habló (ej.: "Diarios y plomero", "Turno cardiólogo", "Regalo Día de la Madre"). Español rioplatense, sin punto final.
 ${faltan.map(d => d.fecha + ": " + (d.msgs || []).filter(x => x.r === "me").map(x => x.t).join(" | ").slice(0, 600)).join("\n")}
 Respondé SOLO: {"temas":{"AAAA-MM-DD":"palabras"}}` }] });
@@ -1280,6 +1408,17 @@ Priorizá sitios argentinos y de ${S.mem.perfil.ciudad || "su zona"} si correspo
     : texto;
   turns.push({ role:"user", text:(img ? "[Mandó una foto] " : "") + pedido, image:img ? { type:"image/jpeg", data:img.split(",")[1] } : null });
   try {
+    if (!img && PIDE_NOTICIAS.test(texto) && texto.length < 160 && !PIDE_LINKS.test(texto)) {
+      ai.buscando = true; paintLast(idx);
+      let ok = false;
+      try { ok = await armarNoticias(texto, ai, S.ctl.signal); }
+      catch (e) { if (e && (e.code === "cancelled" || e.name === "AbortError")) throw e; console.warn("noticias", e); }
+      if (ok) {
+        ai.ts = Date.now(); delete ai.buscando; saveMem(); setBusy(false); renderChat(); scrollFin(); saveChat();
+        if (S.mem.config.voz) hablar(ai.intro + ". " + ai.noticias.map(n => n.t + ". " + n.res).join(" "));
+        return;
+      }
+    }
     const onText = t => { ai.t = visible(t); ai.buscando = false; paintLast(idx); };
     let r = await llm({ system:reglas(conWeb), turns, search:conWeb, signal:S.ctl.signal, onText });
     if (!visible(r.text)) {
@@ -1340,7 +1479,7 @@ async function sugerir(){
   if (!conectado()) return;
   const b = $("#sugBtn"); if (b) { b.disabled = true; b.textContent = "Pensando ideas…"; }
   try {
-    const r = await llm({ system:"Respondés únicamente con JSON válido, sin texto antes ni después.", json:true, max:1200, turns:[{ role:"user", text:
+    const r = await llm({ system:"Respondés únicamente con JSON válido, sin texto antes ni después.", json:true, rapido:true, max:1200, turns:[{ role:"user", text:
 `Sos ${S.mem.config.asistente}, asistente personal de IA (español rioplatense, voseo). Hoy es ${fechaLarga(hoy())}.${S.wx ? " " + climaTxt() : ""} Con lo que sabés de la persona, proponé 3 ideas cortas para hoy, acordes a su edad y etapa de vida: recordar un turno o pendiente cercano, un tema de charla según sus gustos, una actividad acorde al clima, llamar a alguien querido, escuchar las noticias, o un cuidado de salud simple (agua, caminar, remedios). Variá los temas.
 Respondé SOLO un objeto JSON: {"ideas":[{"titulo":"máx 6 palabras","texto":"una frase corta","pedido":"lo que la persona le diría a la asistente si toca la idea, en primera persona"}]}
 MEMORIA: ${memParaIA()}` }] });
@@ -1693,7 +1832,7 @@ function catPorSitio(links){
 async function clasificarLinks(ids, pedido){
   const m = S.mem, ls = m.links.filter(l => ids.includes(l.id)); if (!ls.length || !conectado()) return 0;
   const cats = [...new Set(m.links.map(l => l.cat).filter(c => c !== "Varios" && c !== "Búsquedas"))];
-  const r = await llm({ system:"Respondés únicamente con JSON válido, sin texto antes ni después.", json:true, max:2000, turns:[{ role:"user", text:
+  const r = await llm({ system:"Respondés únicamente con JSON válido, sin texto antes ni después.", json:true, rapido:true, max:2000, turns:[{ role:"user", text:
 `Ordená estos links guardados en catálogos por tema, para una app personal. Nombres cortos en español, de 1 a 4 palabras (ej.: Diarios, Compras Día de la Madre, Médicos, Recetas, Trámites, Viajes). Si encajan, usá estos catálogos que ya existen: ${JSON.stringify(cats)}. No uses "Varios".${pedido ? "\nLo que la persona había pedido: " + pedido : ""}
 Links: ${JSON.stringify(ls.map(l => ({ id:l.id, sitio:l.dom || l.u.slice(0, 80), titulo:l.t })))}
 Respondé SOLO: {"catalogos":{"<id>":"<catálogo>"}}` }] });
@@ -2125,9 +2264,11 @@ const SIZES = ["s","m","l"];
 $("#sizeBtn").onclick = () => { const c = document.documentElement.dataset.size || "m"; const n = SIZES[(SIZES.indexOf(c) + 1) % 3]; setSize(n); toast({s:"Letra normal", m:"Letra grande", l:"Letra muy grande"}[n]); };
 $("#cfgBtn").onclick = () => { const c = S.mem.config; $("#cfgName").value = c.asistente; $("#cfgVoz").checked = !!c.voz; $("#cfgBuscar").checked = !!c.buscar; $("#cfgAuto").checked = !!c.autoEnviar; 
   document.querySelectorAll("#rateSeg button").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.r) === Number(c.rate) ? "true" : "false"));
+  document.querySelectorAll("#intSeg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.int === (c.inteligencia || "max") ? "true" : "false"));
   $("#wipeConfirm").hidden = true; renderConNow(); renderSyncCard(); $("#cfgSheet").hidden = false; };
 $("#cfgSheet").addEventListener("click", e => { if (e.target.id === "cfgSheet") $("#cfgClose").click(); });
 $("#conSheet").addEventListener("click", e => { if (e.target.id === "conSheet") $("#conClose").click(); });
+$("#intSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.mem.config.inteligencia = b.dataset.int; S.sinFuerte = false; document.querySelectorAll("#intSeg button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); };
 $("#sizeSeg").onclick = e => { const b = e.target.closest("button"); if (b) setSize(b.dataset.s); };
 $("#rateSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.mem.config.rate = Number(b.dataset.r); document.querySelectorAll("#rateSeg button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); desbloquearAudio(); hablar("Así voy a hablar."); };
 $("#cfgClose").onclick = () => { const c = S.mem.config; c.asistente = $("#cfgName").value.trim() || "Clara"; c.voz = $("#cfgVoz").checked; c.buscar = $("#cfgBuscar").checked; c.autoEnviar = $("#cfgAuto").checked; $("#cfgSheet").hidden = true; saveMem(); };
